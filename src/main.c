@@ -21,6 +21,7 @@
 
 #define NON_WAKEUP_RESET_REASON (RESET_PIN | RESET_SOFTWARE | RESET_POR | RESET_DEBUG)
 
+#include <zephyr/drivers/timer/nrf_grtc_timer.h>
 #if defined(CONFIG_GRTC_WAKEUP_ENABLE)
 #include <zephyr/drivers/timer/nrf_grtc_timer.h>
 #define DEEP_SLEEP_TIME_S 2
@@ -67,14 +68,15 @@ int main(void)
 		return 0;
 	}
 
-	printf("\n%s system off demo\n", CONFIG_BOARD);
-	hwinfo_get_reset_cause(&reset_cause);
-	rc = print_reset_cause(reset_cause);
+        printf("\nGRTC: %lld\n", z_nrf_grtc_timer_read());
+        printf("\n%s system off demo\n", CONFIG_BOARD);
+    hwinfo_get_reset_cause(&reset_cause);
+    rc = print_reset_cause(reset_cause);
 
-	if (rc < 0) {
-		printf("Reset cause not supported.\n");
-		return 0;
-	}
+    if (rc < 0) {
+      printf("Reset cause not supported.\n");
+      return 0;
+    }
 
 	if (IS_ENABLED(CONFIG_APP_USE_RETAINED_MEM)) {
 		bool retained_ok = retained_validate();
